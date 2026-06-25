@@ -36,21 +36,19 @@ spring:
 app:
   jwt:
     secret: ${JWT_SECRET:my-super-secret-key-that-is-at-least-256-bits-long-for-hs256}
-    access-token-expiration: 900000
-    refresh-token-expiration: 2592000000
+    access-token-expiration: 2592000000  # 30 days
 
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:3000}
 
   minio:
-    url: ${MINIO_URL:http://104.128.137.177:9000}
+    url: ${MINIO_URL:http://localhost:9000}
     access-key: ${MINIO_ACCESS_KEY:minioadmin}
     secret-key: ${MINIO_SECRET_KEY:minioadmin}
     bucket: niki
 
-  rate-limit:
-    auth: 10
-    api: 100
+server:
+  port: 4000
 
 management:
   endpoints:
