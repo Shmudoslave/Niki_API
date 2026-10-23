@@ -3,7 +3,7 @@ spring:
     name: niki-platform
 
   datasource:
-    url: jdbc:postgresql://185.244.173.177:5432/wishlist_db
+    url: jdbc:postgresql://157.228.134.87:5432/wishlist_db
     username: wishlist_user
     password: wishlist123
     driver-class-name: org.postgresql.Driver
