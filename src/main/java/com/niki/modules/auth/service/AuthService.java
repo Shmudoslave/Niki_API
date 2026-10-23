@@ -42,6 +42,6 @@ public class AuthService {
                 true
         );
 
-        return new AuthResponse(token, 30L * 24 * 60 * 60, userInfo);
+        return new AuthResponse(token, userInfo);
     }
 }

@@ -7,17 +7,13 @@ public class AuthResponse {
     @JsonProperty("accessToken")
     private String accessToken;
 
-    @JsonProperty("expiresIn")
-    private long expiresIn;
-
     @JsonProperty("user")
     private UserInfo user;
 
     public AuthResponse() {}
 
-    public AuthResponse(String accessToken, long expiresIn, UserInfo user) {
+    public AuthResponse(String accessToken, UserInfo user) {
         this.accessToken = accessToken;
-        this.expiresIn = expiresIn;
         this.user = user;
     }
 
@@ -27,14 +23,6 @@ public class AuthResponse {
 
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
-    }
-
-    public long getExpiresIn() {
-        return expiresIn;
-    }
-
-    public void setExpiresIn(long expiresIn) {
-        this.expiresIn = expiresIn;
     }
 
     public UserInfo getUser() {

@@ -42,7 +42,11 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/swagger-resources/**",
                                 "/webjars/**",
-                                "/actuator/health"
+                                "/actuator/health",
+                                "/api/list-items/**",
+                                "/api/device-tokens/**",
+                                "/api/booking/**"
+
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
