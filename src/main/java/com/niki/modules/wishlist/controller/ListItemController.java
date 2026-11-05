@@ -31,28 +31,31 @@ public class ListItemController {
     }
 
     @PostMapping
-    public ResponseEntity<ListItem> create(@RequestBody CreateItemRequest request) {
+    public ResponseEntity<ListItem> create(@RequestBody CreateItemRequest request,
+                                           @RequestHeader(value = "X-Device-Token", required = false) String deviceToken) {
         if (request.getDescription() == null || request.getDescription().trim().isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
-
-        ListItem created = service.createItem(request.getDescription());
+        ListItem created = service.createItem(request.getDescription(), deviceToken);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ListItem> update(@PathVariable Long id, @RequestBody CreateItemRequest request) {
+    public ResponseEntity<ListItem> update(@PathVariable Long id,
+                                           @RequestBody CreateItemRequest request,
+                                           @RequestHeader(value = "X-Device-Token", required = false) String deviceToken) {
         if (request.getDescription() == null || request.getDescription().trim().isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
-        return service.updateItem(id, request.getDescription())
+        return service.updateItem(id, request.getDescription(), deviceToken)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (service.deleteItem(id)) {
+    public ResponseEntity<Void> delete(@PathVariable Long id,
+                                       @RequestHeader(value = "X-Device-Token", required = false) String deviceToken) {
+        if (service.deleteItem(id, deviceToken)) {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();

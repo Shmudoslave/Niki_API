@@ -1,6 +1,5 @@
 package com.niki.modules.wishlist.service;
 
-import com.niki.modules.auth.model.DeviceToken;
 import com.niki.modules.auth.repository.DeviceTokenRepository;
 import com.niki.modules.auth.service.PushNotificationService;
 import com.niki.modules.wishlist.model.ListItem;
@@ -21,7 +20,6 @@ public class ListItemServiceImpl implements ListItemService {
     private final PushNotificationService pushService;
     private final DeviceTokenRepository deviceTokenRepository;
 
-    // Конструктор с внедрением всех зависимостей
     public ListItemServiceImpl(ListItemRepository repository,
                                PushNotificationService pushService,
                                DeviceTokenRepository deviceTokenRepository) {
@@ -41,82 +39,58 @@ public class ListItemServiceImpl implements ListItemService {
     }
 
     @Override
-    public ListItem createItem(String description) {
+    public ListItem createItem(String description, String deviceToken) {
         ListItem item = new ListItem();
         item.setDescription(description);
         item.setCreatedAt(LocalDateTime.now());
-
         ListItem saved = repository.save(item);
 
-        // 🔔 Асинхронная отправка уведомления
-        sendPushNotificationToAllDevices(
-                "Новое желание! 🎯",
-                description
-        );
-
+        sendPushNotificationToAllDevices(deviceToken, "Новое желание! 🎯", description);
         return saved;
     }
 
     @Override
-    public Optional<ListItem> updateItem(Long id, String newDescription) {
+    public Optional<ListItem> updateItem(Long id, String newDescription, String deviceToken) {
         return repository.findById(id).map(item -> {
             String oldDescription = item.getDescription();
             item.setDescription(newDescription);
             ListItem updated = repository.save(item);
 
-            // 🔔 Асинхронная отправка уведомления об обновлении
-            sendPushNotificationToAllDevices(
-                    "Желание обновлено ✏️",
-                    "Было: " + oldDescription + " → Стало: " + newDescription
-            );
-
+            sendPushNotificationToAllDevices(deviceToken, "Желание обновлено ✏️",
+                    "Было: " + oldDescription + " → Стало: " + newDescription);
             return updated;
         });
     }
 
     @Override
-    public boolean deleteItem(Long id) {
+    public boolean deleteItem(Long id, String deviceToken) {
         Optional<ListItem> itemOpt = repository.findById(id);
         if (itemOpt.isPresent()) {
             ListItem item = itemOpt.get();
             repository.deleteById(id);
-
-            // 🔔 Асинхронная отправка уведомления об удалении
-            sendPushNotificationToAllDevices(
-                    "Желание удалено 🗑️",
-                    item.getDescription()
-            );
-
+            sendPushNotificationToAllDevices(deviceToken, "Желание удалено 🗑️", item.getDescription());
             return true;
         }
         return false;
     }
 
-    // =============================================
-    // Приватные методы для работы с уведомлениями
-    // =============================================
-
-    /**
-     * Отправляет push-уведомление на все зарегистрированные устройства.
-     * Выполняется асинхронно, чтобы не блокировать основной поток.
-     */
     @Async
-    protected void sendPushNotificationToAllDevices(String title, String body) {
-        List<DeviceToken> deviceTokens = deviceTokenRepository.findAll();
-
-        if (deviceTokens.isEmpty()) {
-            System.out.println("📭 Нет зарегистрированных устройств");
-            return;
-        }
-
-        for (DeviceToken deviceToken : deviceTokens) {
-            try {
-                pushService.sendNotification(deviceToken.getToken(), title, body);
-                System.out.println("✅ Уведомление отправлено на: " + deviceToken.getDeviceName());
-            } catch (Exception e) {
-                System.err.println("❌ Ошибка отправки: " + e.getMessage());
+    protected void sendPushNotificationToAllDevices(String authorDeviceToken, String title, String body) {
+        try {
+            var deviceTokens = deviceTokenRepository.findAll();
+            for (var dt : deviceTokens) {
+                // Пропускаем устройство, с которого было совершено действие
+                if (authorDeviceToken != null && authorDeviceToken.equals(dt.getToken())) {
+                    continue;
+                }
+                try {
+                    pushService.sendNotification(dt.getToken(), title, body);
+                } catch (Exception e) {
+                    System.err.println("❌ Ошибка отправки на " + dt.getDeviceName() + ": " + e.getMessage());
+                }
             }
+        } catch (Exception e) {
+            System.err.println("❌ Ошибка массовой отправки: " + e.getMessage());
         }
     }
-
 }
